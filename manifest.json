@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "タブペット (Tab Pet)",
+  "version": "1.0.0",
+  "description": "タブを開きすぎるとペットの元気がなくなる拡張機能です。",
+  "permissions": ["tabs", "storage", "alarms"],
+  "action": {
+    "default_popup": "src/popup.html"
+  },
+  "options_page": "src/options.html",
+  "background": {
+    "service_worker": "src/background.js"
+  }
+}

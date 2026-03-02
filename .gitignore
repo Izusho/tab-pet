@@ -137,3 +137,12 @@ dist
 # Vite logs files
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# Macの隠しファイル
+.DS_Store
+
+# Windowsの隠しファイル
+Thumbs.db
+
+# エディタ（VSCodeなど）の設定ファイル
+.vscode/
