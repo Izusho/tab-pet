@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>設定 - タブペット (Tab Pet)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --success: #22c55e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+        }
+
+        header {
+            margin-bottom: 32px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), #a855f7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid white;
+            margin-bottom: 24px;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+        }
+
+        input[type="number"],
+        input[type="range"],
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: white;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .range-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .range-value {
+            font-size: 0.875rem;
+            font-weight: 600;
+            min-width: 40px;
+            text-align: right;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 32px;
+        }
+
+        button {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: #f1f5f9;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        #status {
+            margin-top: 16px;
+            text-align: center;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--success);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        #status.visible {
+            opacity: 1;
+        }
+
+        /* Toggle Switch Style */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #cbd5e1;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: var(--primary);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(24px);
+        }
+
+        .switch-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Tab Pet Settings</h1>
+            <p class="subtitle">ペットとの共同生活をカスタマイズしよう</p>
+        </header>
+
+        <main>
+            <!-- Appearance Section -->
+            <section class="card">
+                <h2>外観設定</h2>
+                <div class="form-group">
+                    <label for="theme">テーマ</label>
+                    <select id="theme">
+                        <option value="light">ライト</option>
+                        <option value="dark">ダーク</option>
+                        <option value="system">システム同期</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="petSkin">ペットのスキン</label>
+                    <select id="petSkin">
+                        <option value="default">デフォルト (ネコ)</option>
+                        <option value="dog">シバイヌ</option>
+                        <option value="hamster">ハムスター</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="opacity">透明度</label>
+                    <div class="range-group">
+                        <input type="range" id="opacity" min="0.1" max="1.0" step="0.1">
+                        <span class="range-value" id="opacity-val">100%</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Threshold Section -->
+            <section class="card">
+                <h2>しきい値設定</h2>
+                <div
+                    style="background: rgba(99, 102, 241, 0.05); padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 0.875rem; display: flex; align-items: center; gap: 8px;">
+                    <span>現在のタブ数:</span>
+                    <span id="current-tab-count"
+                        style="font-weight: 700; color: var(--primary); font-size: 1rem;">--</span>
+                </div>
+                <div class="form-group">
+                    <label for="unhappy">不機嫌になるタブ数</label>
+                    <input type="number" id="unhappy" min="1" max="100">
+                </div>
+                <div class="form-group">
+                    <label for="critical">危機を感じるタブ数</label>
+                    <input type="number" id="critical" min="1" max="100">
+                </div>
+                <div class="form-group">
+                    <label for="maxTabs">最大許容タブ数</label>
+                    <input type="number" id="maxTabs" min="1" max="100">
+                </div>
+            </section>
+
+            <!-- Behavior Section -->
+            <section class="card">
+                <h2>動作設定</h2>
+                <div class="form-group">
+                    <label for="animationSpeed">アニメーション速度</label>
+                    <select id="animationSpeed">
+                        <option value="slow">ゆっくり</option>
+                        <option value="normal">ふつう</option>
+                        <option value="fast">はやい</option>
+                    </select>
+                </div>
+                <div class="form-group switch-group">
+                    <label for="notificationsEnabled">通知を有効にする</label>
+                    <label class="switch">
+                        <input type="checkbox" id="notificationsEnabled">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </section>
+        </main>
+
+        <div class="actions">
+            <button class="btn-secondary" id="reset">初期値に戻す</button>
+            <button class="btn-primary" id="save">設定を保存する</button>
+        </div>
+
+        <div id="status">設定を保存しました</div>
+    </div>
+    <script type="module" src="options.js"></script>
+</body>
+
+</html>
