@@ -6,17 +6,13 @@
   "icons": {
     "128": "src/assets/icon-128.png"
   },
-  "permissions": [
-    "tabs",
-    "storage",
-    "alarms",
-    "notifications"
-  ],
+  "permissions": ["tabs", "storage", "alarms", "notifications"],
   "action": {
     "default_popup": "src/popup.html"
   },
   "options_page": "src/options.html",
   "background": {
-    "service_worker": "src/background.js"
+    "service_worker": "src/background.js",
+    "type": "module"
   }
 }
