@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "タブを開きすぎるとペットの元気がなくなる拡張機能です。",
   "icons": {
-    "128": "src/assets/icon-128.png"
+    "128": "assets/images/icon-128.png"
   },
   "permissions": [
     "tabs",
@@ -17,6 +17,18 @@
   },
   "options_page": "src/options.html",
   "background": {
-    "service_worker": "src/background.js"
-  }
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "assets/sounds/*.mp3",
+        "assets/image/*.png"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
 }
