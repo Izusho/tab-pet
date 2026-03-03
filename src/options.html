@@ -245,7 +245,7 @@
         <main>
             <!-- Appearance Section -->
             <section class="card">
-                <h2>外観設定</h2>
+                <h2>🎨 外観設定</h2>
                 <div class="form-group">
                     <label for="theme">テーマ</label>
                     <select id="theme">
@@ -263,6 +263,22 @@
                     </select>
                 </div>
                 <div class="form-group">
+                    <label for="accessory">アクセサリ</label>
+                    <select id="accessory">
+                        <option value="none">なし</option>
+                        <option value="ribbon">リボン</option>
+                        <option value="hat">帽子</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="background">背景</label>
+                    <select id="background">
+                        <option value="default">デフォルト</option>
+                        <option value="room">部屋</option>
+                        <option value="garden">庭</option>
+                    </select>
+                </div>
+                <div class="form-group">
                     <label for="opacity">透明度</label>
                     <div class="range-group">
                         <input type="range" id="opacity" min="0.1" max="1.0" step="0.1">
@@ -273,7 +289,7 @@
 
             <!-- Threshold Section -->
             <section class="card">
-                <h2>しきい値設定</h2>
+                <h2>🚨 しきい値設定</h2>
                 <div
                     style="background: rgba(99, 102, 241, 0.05); padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 0.875rem; display: flex; align-items: center; gap: 8px;">
                     <span>現在のタブ数:</span>
@@ -281,22 +297,22 @@
                         style="font-weight: 700; color: var(--primary); font-size: 1rem;">--</span>
                 </div>
                 <div class="form-group">
-                    <label for="unhappy">不機嫌になるタブ数</label>
-                    <input type="number" id="unhappy" min="1" max="100">
+                    <label for="sad">不機嫌になるタブ数</label>
+                    <input type="number" id="sad" min="1" max="100">
                 </div>
                 <div class="form-group">
-                    <label for="critical">危機を感じるタブ数</label>
-                    <input type="number" id="critical" min="1" max="100">
+                    <label for="weak">危機を感じるタブ数</label>
+                    <input type="number" id="weak" min="1" max="100">
                 </div>
                 <div class="form-group">
-                    <label for="maxTabs">最大許容タブ数</label>
-                    <input type="number" id="maxTabs" min="1" max="100">
+                    <label for="danger">最大許容タブ数</label>
+                    <input type="number" id="danger" min="1" max="100">
                 </div>
             </section>
 
             <!-- Behavior Section -->
             <section class="card">
-                <h2>動作設定</h2>
+                <h2>⚡ 動作設定</h2>
                 <div class="form-group">
                     <label for="animationSpeed">アニメーション速度</label>
                     <select id="animationSpeed">
@@ -309,6 +325,13 @@
                     <label for="notificationsEnabled">通知を有効にする</label>
                     <label class="switch">
                         <input type="checkbox" id="notificationsEnabled">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="form-group switch-group">
+                    <label for="isSoundEnabled">効果音を有効にする</label>
+                    <label class="switch">
+                        <input type="checkbox" id="isSoundEnabled">
                         <span class="slider"></span>
                     </label>
                 </div>

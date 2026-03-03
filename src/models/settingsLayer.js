@@ -7,19 +7,22 @@ export const DEFAULT_SETTINGS = {
     general: {
         language: 'ja',
         isEnabled: true,
+        isSoundEnabled: true,
     },
     // 外観設定
     appearance: {
         theme: 'light', // 'light', 'dark', 'system'
         petSkin: 'default',
+        accessory: 'none',
+        background: 'default',
         opacity: 1.0,
         scale: 1.0,
     },
-    //しきい値
+    //しきい値 (uiState.js と共通化)
     threshold: {
-        unhappy: 10, //不機嫌
-        critical: 20, //危機
-        maxTabs: 30, //最大タブ数
+        sad: 10,     // 不機嫌
+        weak: 20,    // 危機
+        danger: 30,  // 最大タブ数
     },
     // 動作設定
     behavior: {
