@@ -146,3 +146,7 @@ Thumbs.db
 
 # エディタ（VSCodeなど）の設定ファイル
 .vscode/
+
+# Windows metadata (TabPet追加分)
+desktop.ini
+*:Zone.Identifier

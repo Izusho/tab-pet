@@ -6,12 +6,7 @@
   "icons": {
     "128": "assets/images/icon-128.png"
   },
-  "permissions": [
-    "tabs",
-    "storage",
-    "alarms",
-    "notifications"
-  ],
+  "permissions": ["tabs", "storage", "alarms", "notifications"],
   "action": {
     "default_popup": "src/popup.html"
   },
@@ -24,7 +19,7 @@
     {
       "resources": [
         "assets/sounds/*.mp3",
-        "assets/image/*.png"
+        "assets/images/*.png"
       ],
       "matches": [
         "<all_urls>"
