@@ -1,4 +1,5 @@
 import { SettingsLayer } from './models/settingsLayer.js';
+import { RewardManager } from './services/rewardManager.js';
 
 const settings = new SettingsLayer();
 
@@ -6,13 +7,16 @@ const settings = new SettingsLayer();
 const elements = {
     theme: document.getElementById('theme'),
     petSkin: document.getElementById('petSkin'),
+    accessory: document.getElementById('accessory'),
+    background: document.getElementById('background'),
     opacity: document.getElementById('opacity'),
     opacityVal: document.getElementById('opacity-val'),
-    unhappy: document.getElementById('unhappy'),
-    critical: document.getElementById('critical'),
-    maxTabs: document.getElementById('maxTabs'),
+    sad: document.getElementById('sad'),
+    weak: document.getElementById('weak'),
+    danger: document.getElementById('danger'),
     animationSpeed: document.getElementById('animationSpeed'),
     notificationsEnabled: document.getElementById('notificationsEnabled'),
+    isSoundEnabled: document.getElementById('isSoundEnabled'),
     currentTabCount: document.getElementById('current-tab-count'),
     saveBtn: document.getElementById('save'),
     resetBtn: document.getElementById('reset'),
@@ -35,16 +39,21 @@ async function updateCurrentTabCount() {
 async function restoreOptions() {
     const currentSettings = await settings.getAll();
 
+    // General
+    elements.isSoundEnabled.checked = currentSettings.general.isSoundEnabled;
+
     // Appearance
     elements.theme.value = currentSettings.appearance.theme;
     elements.petSkin.value = currentSettings.appearance.petSkin;
+    elements.accessory.value = currentSettings.appearance.accessory;
+    elements.background.value = currentSettings.appearance.background;
     elements.opacity.value = currentSettings.appearance.opacity;
     elements.opacityVal.textContent = `${Math.round(currentSettings.appearance.opacity * 100)}%`;
 
     // Thresholds
-    elements.unhappy.value = currentSettings.threshold.unhappy;
-    elements.critical.value = currentSettings.threshold.critical;
-    elements.maxTabs.value = currentSettings.threshold.maxTabs;
+    elements.sad.value = currentSettings.threshold.sad;
+    elements.weak.value = currentSettings.threshold.weak;
+    elements.danger.value = currentSettings.threshold.danger;
 
     // Behavior
     elements.animationSpeed.value = currentSettings.behavior.animationSpeed;
@@ -59,15 +68,20 @@ async function restoreOptions() {
  */
 async function saveOptions() {
     const newSettings = {
+        general: {
+            isSoundEnabled: elements.isSoundEnabled.checked
+        },
         appearance: {
             theme: elements.theme.value,
             petSkin: elements.petSkin.value,
+            accessory: elements.accessory.value,
+            background: elements.background.value,
             opacity: parseFloat(elements.opacity.value)
         },
         threshold: {
-            unhappy: parseInt(elements.unhappy.value, 10),
-            critical: parseInt(elements.critical.value, 10),
-            maxTabs: parseInt(elements.maxTabs.value, 10)
+            sad: parseInt(elements.sad.value, 10),
+            weak: parseInt(elements.weak.value, 10),
+            danger: parseInt(elements.danger.value, 10)
         },
         behavior: {
             animationSpeed: elements.animationSpeed.value,
@@ -76,13 +90,14 @@ async function saveOptions() {
     };
 
     await settings.update(newSettings);
+    await RewardManager.playConfirmSound();
     showStatus('設定を保存しました');
 
     // 通知設定が有効になった場合、通知を表示する
     if (newSettings.behavior.notificationsEnabled) {
         chrome.notifications.create({
             type: 'basic',
-            iconUrl: 'assets/icon-128.png',
+            iconUrl: 'assets/images/icon-128.png',
             title: 'TabPet',
             message: '通知設定が有効になりました'
         });

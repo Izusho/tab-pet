@@ -10,23 +10,24 @@ export class RewardManager {
    * 設定に基づき、サウンドを再生する
    * @param {string} audioPath - 再生する音声ファイルのパス
    */
-  // rewardManager.js の playSound を以下のように書き換える
-
   static async playSound(audioPath) {
     const currentSettings = await settings.getAll();
-    if (!currentSettings.general.isSoundEnabled) return;
+
+    // 設定でサウンドがオフの場合は再生しない
+    if (!currentSettings.general.isSoundEnabled) {
+      console.log('🔇 サウンド設定がオフのため再生をスキップしました');
+      return;
+    }
 
     try {
-      // バックグラウンドでは音が鳴らせないので、ポップアップ(UI)に「音を鳴らして」と頼む
-      chrome.runtime
-        .sendMessage({
-          action: "PLAY_SOUND",
-          audioPath: audioPath,
-        })
-        .catch(() => {
-          // ポップアップが閉じている時は鳴りません（ハッカソンならこれで妥協するのが一番安全です！）
-          console.log("ポップアップが閉じているため音声は再生されませんでした");
-        });
+      // 💡 修正ポイント：ServiceWorker(バックグラウンド)では Audio が使えないため
+      // ポップアップ側にメッセージを送って鳴らしてもらう（君の修正を採用）
+      chrome.runtime.sendMessage({
+        action: "PLAY_SOUND",
+        audioPath: audioPath,
+      }).catch(() => {
+        console.log("ポップアップが閉じているため音声は再生されませんでした");
+      });
     } catch (error) {
       console.error("🔥 音声送信エラー:", error);
     }
@@ -40,7 +41,6 @@ export class RewardManager {
   static async sendNotification(title, message) {
     const currentSettings = await settings.getAll();
 
-    // 通知設定がオフの場合は送信しない
     if (!currentSettings.behavior.notificationsEnabled) {
       console.log("🔕 通知設定がオフのためスキップしました");
       return;
@@ -48,7 +48,8 @@ export class RewardManager {
 
     chrome.notifications.create({
       type: "basic",
-      iconUrl: "/assets/images/pet-happy.png",
+      // 💡 修正ポイント：エラー回避のため、先頭に / をつけた絶対パスを採用
+      iconUrl: "/assets/images/pet-happy.png", 
       title: title,
       message: message,
     });
@@ -59,14 +60,8 @@ export class RewardManager {
    */
   static async grantSnack() {
     console.log(`報酬を解放しました`);
-
-    // liberation.mp3 を再生
     await RewardManager.playSound("assets/sounds/liberation.mp3");
-    // 通知を送信
-    await RewardManager.sendNotification(
-      "TabPet",
-      "おめでとう！新しい報酬を解放しました 🍬",
-    );
+    await RewardManager.sendNotification("TabPet", "おめでとう！新しい報酬を解放しました 🍬");
   }
 
   /**
@@ -74,36 +69,24 @@ export class RewardManager {
    */
   static async grantLevelUpReward() {
     console.log("🆙 タブ数がしきい値を下回りました");
-
-    // fell_bellow.mp3 を再生
     await RewardManager.playSound("assets/sounds/fell_bellow.mp3");
-    // 通知を送信
-    await RewardManager.sendNotification(
-      "TabPet",
-      "タブが整理されました！ペットが元気になりました ✨",
-    );
+    await RewardManager.sendNotification("TabPet", "タブが整理されました！ペットが元気になりました ✨");
   }
 
   /**
    * 警告レベルに達した際の処理
    */
   static async playWarningSound() {
-    // warning.mp3 を再生
     await RewardManager.playSound("assets/sounds/warning.mp3");
-    // 通知を送信
-    await RewardManager.sendNotification(
-      "TabPet Warning",
-      "タブを開きすぎです！ペットが苦しんでいます 😰",
-    );
+    await RewardManager.sendNotification("TabPet Warning", "タブを開きすぎです！ペットが苦しんでいます 😰");
   }
 
   /**
    * 確認音を再生
    */
   static async playConfirmSound() {
-    // confirmation_tone_pi.mp3 を再生
     await RewardManager.playSound("assets/sounds/confirmation_tone_pi.mp3");
-    // 通知を送信
     await RewardManager.sendNotification("TabPet", "設定が保存されました");
   }
 }
+
