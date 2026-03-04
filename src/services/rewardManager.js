@@ -48,7 +48,7 @@ export class RewardManager {
 
     chrome.notifications.create({
       type: "basic",
-      iconUrl: "assets/images/pet-happy.png",
+      iconUrl: "/assets/images/pet-happy.png",
       title: title,
       message: message,
     });
