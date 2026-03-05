@@ -1,5 +1,8 @@
 // src/popup.js
-import { loadPetData, feedPet } from "./models/petStorage.js";
+import { SettingsLayer } from "./models/settingsLayer.js"; // タスクH: 設定管理
+import { loadPetData, feedPet } from "./models/petStorage.js"; // タスクI: ペットデータ
+
+const settings = new SettingsLayer();
 
 // ==========================================
 // 1. 画面の要素（HTML）を取得
@@ -10,16 +13,17 @@ const elements = {
   petImage: document.getElementById("pet-image"),
   healthBar: document.getElementById("health-bar"),
   petMessage: document.getElementById("pet-message"),
-  snackCount: document.getElementById("snack-count"),
-  petLevel: document.getElementById("pet-level"),
-  feedBtn: document.getElementById("feed-button"),
+  tipText: document.getElementById("tip-text"), // タスクH用
+  snackCount: document.getElementById("snack-count"), // タスクI用
+  petLevel: document.getElementById("pet-level"), // タスクI用
+  feedBtn: document.getElementById("feed-button"), // タスクI用
 };
 
 // 🐾 状態に応じた設定
 const MOOD_CONFIG = {
   happy: {
     image: "../assets/images/pet-happy.png",
-    adultImage: "../assets/images/pet-adult.png",
+    adultImage: "../assets/images/pet-adult.png", // タスクI: 進化
     color: "#4caf50",
     barWidth: "100%",
     message: "今日も頑張ろうね！",
@@ -45,48 +49,59 @@ const MOOD_CONFIG = {
 };
 
 // ==========================================
-// 2. UIを更新する関数
+// 2. UIを更新するメイン関数
 // ==========================================
 async function updateUI(tabCount, mood) {
   const data = await loadPetData();
+  const config = MOOD_CONFIG[mood] || MOOD_CONFIG.happy;
   
-  // タブ数の更新（ヘッダーと吹き出しの両方）
+  // タブ数の更新
   if (elements.currentTabCount) elements.currentTabCount.textContent = tabCount;
   if (elements.bubbleTabCount) elements.bubbleTabCount.textContent = tabCount;
   
-  // ペットの見た目更新
-  let imagePath = MOOD_CONFIG[mood]?.image || MOOD_CONFIG.happy.image;
+  // ペットの見た目更新（タスクI: 進化ロジック）
+  let imagePath = config.image;
   if (data.status.level >= 2 && mood === "happy") {
-    imagePath = MOOD_CONFIG.happy.adultImage;
+    imagePath = config.adultImage || config.image;
   }
   
-  elements.petImage.src = imagePath;
-  elements.petMessage.innerHTML = `今日のタブは<span>${tabCount}</span>個だよ！<br />${MOOD_CONFIG[mood]?.message || ""}`;
+  if (elements.petImage) elements.petImage.src = imagePath;
+  
+  // メッセージの更新
+  if (elements.petMessage) {
+    elements.petMessage.innerHTML = `今日のタブは<span>${tabCount}</span>個だよ！<br />${config.message}`;
+  }
   
   // ゲージの更新
-  elements.healthBar.style.width = MOOD_CONFIG[mood]?.barWidth || "100%";
-  elements.healthBar.style.backgroundColor = MOOD_CONFIG[mood]?.color || "#4caf50";
+  if (elements.healthBar) {
+    elements.healthBar.style.width = config.barWidth;
+    elements.healthBar.style.backgroundColor = config.color;
+  }
 
-  // おやつとレベルの更新
+  // おやつとレベルの表示 (タスクI)
   if (elements.snackCount) elements.snackCount.textContent = data.inventory.snacks;
   if (elements.petLevel) elements.petLevel.textContent = `Lv.${data.status.level}`;
 }
 
 // ==========================================
-// 3. 初期化処理（ポップアップを開いた瞬間に実行）
+// 3. 初期化処理（タスクHとIの共存）
 // ==========================================
 async function initPopup() {
   try {
-    // ① 現在のタブ数を取得
+    // 現在の状態取得
     const tabs = await chrome.tabs.query({ windowType: "normal" });
-    const normalTabs = tabs.filter((tab) => !tab.incognito);
-    const tabCount = normalTabs.length;
-
-    // ② ストレージから現在の状態を読み込む
+    const tabCount = tabs.filter((tab) => !tab.incognito).length;
     const data = await loadPetData();
     const mood = data.status.mood || "happy";
 
-    // ③ 画面を更新
+    // 【タスクH】ユーザー設定に基づきヒントを表示
+    const currentSettings = await settings.getAll();
+    const targetCount = Math.max(0, (currentSettings.threshold?.sad || 10) - 1);
+    if (elements.tipText) {
+      elements.tipText.textContent = `💡 ヒント: タブを${targetCount}個以下に保つとペットが喜ぶよ！`;
+    }
+
+    // 画面更新
     updateUI(tabCount, mood);
   } catch (error) {
     console.error("🔥 初期化失敗:", error);
@@ -97,7 +112,7 @@ async function initPopup() {
 // 4. イベントリスナー
 // ==========================================
 
-// エサやりボタン
+// 【タスクI】エサやりボタン
 if (elements.feedBtn) {
   elements.feedBtn.addEventListener("click", async () => {
     const result = await feedPet();
@@ -106,7 +121,6 @@ if (elements.feedBtn) {
       if (result.isLevelUp) {
         elements.petMessage.textContent = "✨レベルアップ！姿が変わったかも！？✨";
       }
-      // 再描画
       const tabs = await chrome.tabs.query({ windowType: "normal" });
       const data = await loadPetData();
       updateUI(tabs.filter(t => !t.incognito).length, data.status.mood);
@@ -116,12 +130,16 @@ if (elements.feedBtn) {
   });
 }
 
-// タブ変更のリアルタイム受信（バックグラウンドからの通知）
+// 【タスクE/F】バックグラウンドからの通知受信
 chrome.runtime.onMessage.addListener((message) => {
   if (message.action === "UPDATE_STATE") {
     updateUI(message.payload.tabCount, message.payload.mood);
   }
+  if (message.action === "PLAY_SOUND") {
+    const audio = new Audio(chrome.runtime.getURL(message.audioPath));
+    audio.play().catch(e => console.error("🔇 再生エラー:", e));
+  }
 });
 
 // 起動！
-initPopup();
+document.addEventListener("DOMContentLoaded", initPopup);
