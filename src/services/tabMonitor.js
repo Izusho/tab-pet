@@ -51,6 +51,41 @@ export const TabMonitor = {
         if (newLevel > oldLevel) {
           if (newMood === "danger" || newMood === "sick") {
             await RewardManager.playWarningSound();
+
+            // 👇 【タスクGで追加】Webページ(content.js)への警告指示
+            // 共通のデスクトップ通知関数 (フォールバック用)
+            const showFallbackNotification = () => {
+              if (currentSettings.behavior.notificationsEnabled) {
+                chrome.notifications.create({
+                  type: "basic",
+                  iconUrl: "/assets/images/icon-128.png",
+                  title: "タブペット警告！",
+                  message: `タブが${currentCount}個になりました。ペットが苦しんでいます！`,
+                  priority: 2,
+                });
+              }
+            };
+
+            // ① 現在開いているアクティブなタブを取得してメッセージを送る
+            const activeTabs = await chrome.tabs.query({
+              active: true,
+              currentWindow: true,
+            });
+
+            if (activeTabs[0]) {
+              chrome.tabs
+                .sendMessage(activeTabs[0].id, {
+                  action: "SHOW_ALERT",
+                  payload: { mood: newMood, tabCount: currentCount },
+                })
+                .catch(() => {
+                  // コンテンツスクリプトが動作しないページ（chrome://等）では通知にフォールバック
+                  showFallbackNotification();
+                });
+            } else {
+              // アクティブタブがない場合も通知にフォールバック
+              showFallbackNotification();
+            }
           }
         } else if (newLevel < oldLevel) {
           await RewardManager.grantLevelUpReward();
@@ -66,7 +101,7 @@ export const TabMonitor = {
           action: "UPDATE_STATE",
           payload: { tabCount: currentCount, mood: newMood },
         })
-        .catch(() => {});
+        .catch(() => { });
     } catch (e) {
       console.error("[TabMonitor] メッセージ送信エラー:", e);
     }
