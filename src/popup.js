@@ -1,5 +1,9 @@
 // src/popup.js
 
+// 🌟【新規追加】設定データを読み込むための準備
+import { SettingsLayer } from "./models/settingsLayer.js";
+const settings = new SettingsLayer();
+
 // ==========================================
 // 1. 画面の要素（HTML）を取得・準備
 // ==========================================
@@ -8,6 +12,8 @@ const elements = {
   petImage: document.getElementById("pet-image"),
   healthBar: document.getElementById("health-bar"),
   petMessage: document.getElementById("pet-message"),
+  // 👇 🌟【新規追加】ヒントのテキスト要素を取得
+  tipText: document.getElementById("tip-text"),
 };
 
 // 🐾 感情(mood)に応じた画像とゲージの色の設定データ
@@ -71,6 +77,16 @@ async function initializePopup() {
     // ② タスクB(ストレージ)から現在の感情(mood)を読み込む
     const result = await chrome.storage.local.get("petData");
     const mood = result.petData?.status?.mood || "happy";
+
+    // 👇 🌟【新規追加】ユーザーの設定を読み込んで、ヒントテキストを書き換える
+    const currentSettings = await settings.getAll();
+    const sadThreshold = currentSettings.threshold.sad;
+
+    // 不機嫌になる数より「1個少ない数」が目標値
+    const targetCount = Math.max(0, sadThreshold - 1); // 0未満にならないようにMath.maxで安全対策
+
+    // HTMLの文字を上書き！
+    elements.tipText.textContent = `💡 ヒント: タブを${targetCount}個以下に保つとペットが喜ぶよ！`;
 
     // ③ 画面を初期更新！
     updateUI(tabCount, mood);
