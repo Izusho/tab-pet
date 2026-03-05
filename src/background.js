@@ -20,3 +20,29 @@ chrome.tabs.onRemoved.addListener((tabId, removeInfo) => {
   console.log(" タブが閉じられました [ID:", tabId, "]");
   TabMonitor.handleTabChange();
 });
+
+import { loadPetData, savePetData, addSnack } from "./models/petStorage.js";
+
+// おやつ付与チェック用のアラーム（例：30分ごとにチェック）
+chrome.alarms.create("checkReward", { periodInMinutes: 30 });
+
+chrome.alarms.onAlarm.addListener(async (alarm) => {
+  if (alarm.name === "checkReward") {
+    const data = await loadPetData();
+    
+    // ペットが「happy」状態ならおやつを1つプレゼント
+    if (data.status.mood === "happy") {
+      await addSnack(1);
+      
+      // ユーザーに通知（任意）
+      if (data.status.level < 5) { // レベルが低いうちは特に親切に通知
+        chrome.notifications.create({
+          type: "basic",
+          iconUrl: "assets/images/snack.png",
+          title: "タブペットからのプレゼント",
+          message: "タブをきれいに保ってくれてありがとう！おやつを1つ見つけたよ。"
+        });
+      }
+    }
+  }
+});

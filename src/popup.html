@@ -8,6 +8,9 @@
   <body>
     <div class="container">
       <header class="header">
+        <div class="header-top">
+          <span id="pet-level" class="level-badge">Lv.1</span>
+        </div>
         <h1 class="tab-count-display">
           今日のタブ数: <span id="current-tab-count">0</span>個
         </h1>
@@ -15,8 +18,8 @@
 
       <main class="pet-area">
         <div class="speech-bubble" id="pet-message">
-          今日のタブは<span id="bubble-tab-count">0</span
-          >個だよ！<br />今日も頑張ろうね！
+          今日のタブは<span id="bubble-tab-count">0</span>個だよ！<br />
+          今日も頑張ろうね！
         </div>
 
         <div class="pet-container">
@@ -31,12 +34,22 @@
             <div class="health-bar" id="health-bar"></div>
           </div>
         </div>
+
+        <div class="action-area">
+          <button id="feed-button" class="btn-feed">
+            🍖 エサをあげる
+          </button>
+        </div>
       </main>
 
       <footer class="footer-ui">
         <section class="inventory-section">
           <h2>もちもの</h2>
           <div id="inventory-list" class="inventory-list">
+            <div class="inventory-item snack-box">
+              <span class="icon">🍪</span>
+              <span id="snack-count">0</span>
+            </div>
             <span class="inventory-item">👑</span>
             <span class="inventory-item">🎀</span>
           </div>
