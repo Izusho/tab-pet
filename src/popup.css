@@ -23,6 +23,10 @@ body {
   margin-bottom: 16px;
 }
 
+.header-top {
+  margin-bottom: 8px;
+}
+
 .tab-count-display {
   font-size: 1.2rem;
   margin: 0;
@@ -67,7 +71,7 @@ body {
   width: 0;
 }
 
-/* ペットコンテナと画像 */
+/* ペットコンテナ全体 */
 .pet-container {
   display: flex;
   flex-direction: column;
@@ -75,17 +79,33 @@ body {
   width: 100%;
 }
 
-.pet-image {
-  width: 120px;
-  height: 120px;
-  object-fit: contain;
-  transition: transform 0.3s ease;
-  background-color: #e0f7fa; /* 画像がない場合の仮の背景色 */
+/* ペットの画像を切り抜くための丸い窓（マスク） */
+.pet-image-mask {
+  width: 130px;
+  height: 130px;
   border-radius: 50%;
+  overflow: hidden;
+  margin: 0 auto;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  background-color: #ffffff;
 }
 
-.pet-image:hover {
-  transform: scale(1.05); /* ホバーで少しアニメーション */
+/* ★ペットの画像本体（倍率1.4をベースに設定） */
+.pet-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.4); /* ★基準を1.4に設定！ */
+  transition: transform 0.3s ease;
+  background-color: transparent;
+
+  /* デフォルトで「呼吸」アニメーションを無限ループ */
+  animation: breathe 3s ease-in-out infinite;
+}
+
+/* ホバー時のアニメーション（マウスを乗せたら強制的にジャンプ！） */
+.pet-image-mask:hover .pet-image {
+  animation: jumpHappy 1s ease-in-out infinite;
 }
 
 /* 体調ゲージ */
@@ -175,6 +195,7 @@ body {
   border-radius: 12px;
   font-size: 0.8rem;
   font-weight: bold;
+  display: inline-block;
 }
 
 .action-area {
@@ -189,8 +210,10 @@ body {
   border-radius: 20px;
   cursor: pointer;
   font-weight: bold;
-  transition: transform 0.1s, background-color 0.2s;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  transition:
+    transform 0.1s,
+    background-color 0.2s;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 .btn-feed:hover {
@@ -210,4 +233,65 @@ body {
   padding: 2px 8px;
   border-radius: 10px;
   border: 1px solid #ffcc80;
+}
+
+/* =========================================
+   🐾 ペットのアニメーション定義（JSで制御するためのクラス）
+   ========================================= */
+
+/* JSで付与される状態クラス */
+.pet-image.anim-happy {
+  animation: jumpHappy 2s ease-in-out infinite;
+}
+
+.pet-image.anim-sad,
+.pet-image.anim-sick,
+.pet-image.anim-danger {
+  animation: swaySad 4s ease-in-out infinite;
+  filter: brightness(0.9); /* 少し暗くして元気のなさを演出 */
+}
+
+/* 1. 呼吸（基準値1.4から少し伸び縮み） */
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1.4) translateY(0);
+  }
+  50% {
+    transform: scale(1.45, 1.35) translateY(3px);
+  } /* 横に少し潰れ、下に少し沈む */
+}
+
+/* 2. ハッピー（嬉しい時のぴょんぴょんジャンプ。1.4ベース） */
+@keyframes jumpHappy {
+  0%,
+  100% {
+    transform: scale(1.4) translateY(0);
+  }
+  20% {
+    transform: scale(1.3, 1.5) translateY(-15px);
+  } /* 縦に伸びてジャンプ！ */
+  40% {
+    transform: scale(1.45, 1.35) translateY(0);
+  } /* 着地して少し潰れる */
+  50% {
+    transform: scale(1.4) translateY(-5px);
+  } /* 小さいジャンプ */
+  60% {
+    transform: scale(1.4) translateY(0);
+  }
+}
+
+/* 3. シック / サッド（体調不良時のフラフラ・ため息。1.4ベース） */
+@keyframes swaySad {
+  0%,
+  100% {
+    transform: scale(1.4) rotate(0deg);
+  }
+  25% {
+    transform: scale(1.4) rotate(-3deg) translateY(2px);
+  }
+  75% {
+    transform: scale(1.4) rotate(3deg) translateY(2px);
+  }
 }

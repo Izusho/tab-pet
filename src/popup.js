@@ -22,28 +22,28 @@ const elements = {
 const MOOD_CONFIG = {
   happy: {
     image: "../assets/images/pet-happy.png",
-    adultImage: "../assets/images/pet-adult.png",
+    adultImage: "../assets/images/adult-pet-happy.png",
     color: "#4caf50",
     barWidth: "100%",
     message: "今日も頑張ろうね！",
   },
   sad: {
     image: "../assets/images/pet-sad.png",
-    adultImage: "../assets/images/pet-sad.png",
+    adultImage: "../assets/images/adult-pet-sad.png",
     color: "#ffeb3b",
     barWidth: "70%",
     message: "ちょっとタブが多くなってきたかも…",
   },
   sick: {
     image: "../assets/images/pet-sick.png",
-    adultImage: "../assets/images/pet-sick.png",
+    adultImage: "../assets/images/adult-pet-sick.png",
     color: "#ff9800",
     barWidth: "40%",
     message: "うぅ…タブが重くて苦しいよぅ…",
   },
   danger: {
     image: "../assets/images/pet-danger.png",
-    adultImage: "../assets/images/pet-danger.png",
+    adultImage: "../assets/images/adult-pet-danger.png",
     color: "#f44336",
     barWidth: "10%",
     message: "助けて！ブラウザがパンクしちゃう！",
