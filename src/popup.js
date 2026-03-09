@@ -55,7 +55,13 @@ const MOOD_CONFIG = {
 // ==========================================
 async function updateUI(tabCount, mood) {
   const data = await loadPetData();
-  const config = MOOD_CONFIG[mood] || MOOD_CONFIG["happy"];
+
+  // 🐾 moodが未定義または存在しない場合に備えて'happy'をデフォルトにする
+  let config = MOOD_CONFIG[mood];
+  if (!config) {
+    console.warn(`[TabPet] Unrecognized mood: ${mood}, defaulting to 'happy'`);
+    config = MOOD_CONFIG["happy"];
+  }
 
   // タブ数の更新
   if (elements.currentTabCount) elements.currentTabCount.textContent = tabCount;
