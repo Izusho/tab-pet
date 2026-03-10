@@ -18,32 +18,24 @@ const elements = {
   tipText: document.getElementById("tip-text"), // 👈 【復活】タスクH
 };
 
-// 🐾 状態に応じた設定（進化後の画像も定義）
+// 🐾 状態に応じた設定（画像パスの指定は削除し、UI更新時に動的生成する）
 const MOOD_CONFIG = {
   happy: {
-    image: "../assets/images/pet-happy.png",
-    adultImage: "../assets/images/adult-pet-happy.png",
     color: "#4caf50",
     barWidth: "100%",
     message: "今日も頑張ろうね！",
   },
   sad: {
-    image: "../assets/images/pet-sad.png",
-    adultImage: "../assets/images/adult-pet-sad.png",
     color: "#ffeb3b",
     barWidth: "70%",
     message: "ちょっとタブが多くなってきたかも…",
   },
   sick: {
-    image: "../assets/images/pet-sick.png",
-    adultImage: "../assets/images/adult-pet-sick.png",
     color: "#ff9800",
     barWidth: "40%",
     message: "うぅ…タブが重くて苦しいよぅ…",
   },
   danger: {
-    image: "../assets/images/pet-danger.png",
-    adultImage: "../assets/images/adult-pet-danger.png",
     color: "#f44336",
     barWidth: "10%",
     message: "助けて！ブラウザがパンクしちゃう！",
@@ -56,20 +48,34 @@ const MOOD_CONFIG = {
 async function updateUI(tabCount, mood) {
   const data = await loadPetData();
 
+  // 🌟【新規追加】SettingsLayerから現在の設定を読み込む
+  const currentSettings = await settings.getAll();
+  const petSkin = currentSettings.appearance.petSkin;
+
+  // 🐾 スキン名から画像の接頭辞（プレフィックス）を決定する
+  // 設定が 'default' の場合は従来通り 'pet' を使い、それ以外（'dog'など）はそのまま使う
+  const skinPrefix = petSkin === "default" ? "pet" : petSkin;
+
   // 🐾 moodが未定義または存在しない場合に備えて'happy'をデフォルトにする
   let config = MOOD_CONFIG[mood];
+  let currentMood = mood;
   if (!config) {
     console.warn(`[TabPet] Unrecognized mood: ${mood}, defaulting to 'happy'`);
     config = MOOD_CONFIG["happy"];
+    currentMood = "happy"; // ファイル名生成用に確実に状態を文字列で保持
   }
 
   // タブ数の更新
   if (elements.currentTabCount) elements.currentTabCount.textContent = tabCount;
 
-  // ペットの見た目更新（レベルに応じて画像を変える「進化」の実装）
-  let imagePath = config.image;
+  // 🌟【変更】ペットの見た目更新（ファイル名を動的に組み立てる）
+  // 例: dog で happy なら "../assets/images/dog-happy.png" になる
+  let imagePath = `../assets/images/${skinPrefix}-${currentMood}.png`;
+
   if (data.status.level >= 2) {
-    imagePath = config.adultImage; // レベル2以上で進化
+    // レベル2以上で進化。頭に 'adult-' を付ける
+    // 例: dog で happy なら "../assets/images/adult-dog-happy.png" になる
+    imagePath = `../assets/images/adult-${skinPrefix}-${currentMood}.png`;
   }
 
   elements.petImage.src = imagePath;
