@@ -55,63 +55,69 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     const messageEl = document.getElementById("tab-pet-alert-message");
 
     // 🌟【修正】nullを指定してストレージ内の全データを取得し、確実に設定を探し出す！
-    chrome.storage.local.get(null, (allData) => {
-      // デバッグ用：現在取得できた全データをコンソールに出力
-      console.log("[TabPet Weapon] Storage Scan:", allData);
+    // 🌟【さらに修正】localとsyncの両方を取得し、データを合体させてから元の探索ロジックに渡す
+    chrome.storage.sync.get(null, (syncData) => {
+      chrome.storage.local.get(null, (localData) => {
+        // 💡 ここがポイント！2つのストレージデータを1つの allData に合流させます
+        const allData = { ...localData, ...syncData };
 
-      // 1. スキンの探索（settingsLayer.jsの様々な保存パターンに対応）
-      let petSkin = "default";
-      if (
-        allData.settings &&
-        allData.settings.appearance &&
-        allData.settings.appearance.petSkin
-      ) {
-        petSkin = allData.settings.appearance.petSkin;
-      } else if (allData.appearance && allData.appearance.petSkin) {
-        petSkin = allData.appearance.petSkin;
-      } else if (allData.tabPetSettings && allData.tabPetSettings.appearance) {
-        petSkin = allData.tabPetSettings.appearance.petSkin;
-      }
-      const skinPrefix = petSkin === "default" ? "pet" : petSkin;
+        // デバッグ用：現在取得できた全データをコンソールに出力
+        console.log("[TabPet Weapon] Storage Scan (Merged):", allData);
 
-      // 2. レベルの探索（petStorage.jsの様々な保存パターンに対応）
-      let level = 1;
-      if (
-        allData.petData &&
-        allData.petData.status &&
-        allData.petData.status.level
-      ) {
-        level = allData.petData.status.level;
-      } else if (allData.status && allData.status.level) {
-        level = allData.status.level;
-      } else if (allData.tabPetData && allData.tabPetData.status) {
-        level = allData.tabPetData.status.level;
-      }
+        // 👇 1. スキンの探索（ここから下のロジックは元のまま一切変更していません！）
+        let petSkin = "default";
+        if (
+          allData.settings &&
+          allData.settings.appearance &&
+          allData.settings.appearance.petSkin
+        ) {
+          petSkin = allData.settings.appearance.petSkin;
+        } else if (allData.appearance && allData.appearance.petSkin) {
+          petSkin = allData.appearance.petSkin;
+        } else if (allData.tabPetSettings && allData.tabPetSettings.appearance) {
+          petSkin = allData.tabPetSettings.appearance.petSkin;
+        }
+        const skinPrefix = petSkin === "default" ? "pet" : petSkin;
 
-      // 画像パスの組み立て
-      let imagePath = `assets/images/${skinPrefix}-${mood}.png`;
-      if (level >= 2) {
-        imagePath = `assets/images/adult-${skinPrefix}-${mood}.png`;
-      }
+        // 2. レベルの探索（petStorage.jsの様々な保存パターンに対応）
+        let level = 1;
+        if (
+          allData.petData &&
+          allData.petData.status &&
+          allData.petData.status.level
+        ) {
+          level = allData.petData.status.level;
+        } else if (allData.status && allData.status.level) {
+          level = allData.status.level;
+        } else if (allData.tabPetData && allData.tabPetData.status) {
+          level = allData.tabPetData.status.level;
+        }
 
-      console.log("[TabPet Weapon] Generated Image Path:", imagePath);
+        // 画像パスの組み立て
+        let imagePath = `assets/images/${skinPrefix}-${mood}.png`;
+        if (level >= 2) {
+          imagePath = `assets/images/adult-${skinPrefix}-${mood}.png`;
+        }
 
-      // 気分に応じたコンテンツ設定
-      if (mood === "danger") {
-        img.src = chrome.runtime.getURL(imagePath);
-        title.innerText = "限界突破！警告！";
-        messageEl.innerHTML = `タブが <span class="tab-pet-alert-count">${tabCount}</span> 個に達しました。ペットが瀕死の状態です！今すぐタブを閉じてください！`;
-      } else {
-        // sick (またはその他)
-        img.src = chrome.runtime.getURL(imagePath);
-        title.innerText = "ペットが苦しんでいます";
-        messageEl.innerHTML = `タブが <span class="tab-pet-alert-count">${tabCount}</span> 個になりました。ペットの体調が悪化しています。少し整理しませんか？`;
-      }
+        console.log("[TabPet Weapon] Generated Image Path:", imagePath);
 
-      // 表示（ブラウザのリフローを待ってからクラスを付与）
-      setTimeout(() => {
-        overlay.classList.add("visible");
-      }, 10);
+        // 気分に応じたコンテンツ設定
+        if (mood === "danger") {
+          img.src = chrome.runtime.getURL(imagePath);
+          title.innerText = "限界突破！警告！";
+          messageEl.innerHTML = `タブが <span class="tab-pet-alert-count">${tabCount}</span> 個に達しました。ペットが瀕死の状態です！今すぐタブを閉じてください！`;
+        } else {
+          // sick (またはその他)
+          img.src = chrome.runtime.getURL(imagePath);
+          title.innerText = "ペットが苦しんでいます";
+          messageEl.innerHTML = `タブが <span class="tab-pet-alert-count">${tabCount}</span> 個になりました。ペットの体調が悪化しています。少し整理しませんか？`;
+        }
+
+        // 表示（ブラウザのリフローを待ってからクラスを付与）
+        setTimeout(() => {
+          overlay.classList.add("visible");
+        }, 10);
+      });
     });
 
     return true;
